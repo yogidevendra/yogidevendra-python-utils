@@ -1,0 +1,27 @@
+[project]
+name = "pdf-scan-adjustments"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Devendra V",email = "devendra.vyavahare@deliveryhero.com"}
+]
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+dependencies = [
+    "pypdf (>=6.6.0,<7.0.0)",
+    "click (>=8.3.1,<9.0.0)",
+    "pymupdf4llm (>=0.2.9,<0.3.0)",
+    "pymupdf-layout (>=1.26.6,<2.0.0)",
+    "ocrmypdf (>=16.13.0,<17.0.0)",
+    "tessdata-deu (>=1.0.0,<2.0.0)",
+    "markdown-pdf (>=1.10,<2.0)",
+    "deep-translator (>=1.11.4,<2.0.0)"
+]
+
+[tool.poetry]
+packages = [{include = "pdf_scan_adjustments", from = "src"}]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
