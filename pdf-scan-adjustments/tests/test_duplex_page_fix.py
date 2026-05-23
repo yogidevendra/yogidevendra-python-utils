@@ -1,15 +1,8 @@
 from click.testing import CliRunner
 from pdf_scan_adjustments.duplex_page_fix import process
 import pathlib
-from markdown_pdf import MarkdownPdf, Section
+import shutil
 from pypdf import PdfReader
-
-def create_sample_pdf(file_path):
-    pdf = MarkdownPdf()
-    for i in range(1, 6):
-        content = f"# Page {i}\n\nSentence one on page {i}. Sentence two on page {i}."
-        pdf.add_section(Section(content))
-    pdf.save(file_path)
 
 def test_duplex_page_fix_cli(mocker, tmp_path):
     # Mock PdfReader and PdfWriter
@@ -75,8 +68,10 @@ def test_duplex_page_fix_odd_pages(mocker, tmp_path):
     mock_writer.add_page.assert_has_calls(calls)
 
 def test_duplex_page_fix_integration(tmp_path):
+    # Use the static sample PDF from tests/data
+    original_sample = pathlib.Path(__file__).parent / "data" / "sample_5pages.pdf"
     input_file = tmp_path / "test_input.pdf"
-    create_sample_pdf(input_file)
+    shutil.copy(original_sample, input_file)
     
     runner = CliRunner()
     # Testing optional output feature - it should create duplex_test_input.pdf
