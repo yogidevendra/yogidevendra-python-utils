@@ -1,4 +1,5 @@
 import queue
+import pathlib
 
 from pypdf import PdfReader, PdfWriter
 import click
@@ -7,13 +8,16 @@ import math
 
 @click.command()
 @click.argument('input_file', type=click.Path(exists=True))
-@click.argument('output', type=click.Path())
+@click.argument('output', type=click.Path(), required=False)
 def process(input_file, output):
     """
     :param input: Input PDF file for duplexing
     :param output: Output PDF file
     :type input: path
     """
+    if output is None:
+        output = pathlib.Path(input_file).with_stem("duplex_" + pathlib.Path(input_file).stem)
+
     reader = PdfReader(input_file)
     writer = PdfWriter()
 
