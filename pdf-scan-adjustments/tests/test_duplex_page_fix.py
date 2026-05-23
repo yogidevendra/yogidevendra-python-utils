@@ -45,12 +45,12 @@ def test_duplex_page_fix_odd_pages(mocker, tmp_path):
     mock_reader = mock_reader_cls.return_value
     mock_writer = mock_writer_cls.return_value
     
-    # Simulate a 3-page PDF
-    # mid = ceil(3/2) = 2
-    # First half: pages[0], pages[1]
-    # Second half (reversed): pages[2]
-    # Expected reordered: 0, 2, 1
-    mock_pages = ["page0", "page1", "page2"]
+    # Simulate a 5-page PDF
+    # mid = ceil(5/2) = 3
+    # First half (Odd queue): pages[0], pages[1], pages[2]
+    # Second half (Even queue, reversed): pages[4], pages[3]
+    # Expected reordered: 0, 4, 1, 3, 2
+    mock_pages = ["page0", "page1", "page2", "page3", "page4"]
     mock_reader.pages = mock_pages
     
     input_file = tmp_path / "input.pdf"
@@ -62,9 +62,9 @@ def test_duplex_page_fix_odd_pages(mocker, tmp_path):
     
     assert result.exit_code == 0
     
-    # Verify pages were added in correct order: 0, 2, 1
-    assert mock_writer.add_page.call_count == 3
-    calls = [mocker.call("page0"), mocker.call("page2"), mocker.call("page1")]
+    # Verify pages were added in correct order: 0, 4, 1, 3, 2
+    assert mock_writer.add_page.call_count == 5
+    calls = [mocker.call("page0"), mocker.call("page4"), mocker.call("page1"), mocker.call("page3"), mocker.call("page2")]
     mock_writer.add_page.assert_has_calls(calls)
 
 def test_duplex_page_fix_integration(tmp_path):
