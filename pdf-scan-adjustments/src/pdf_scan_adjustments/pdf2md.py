@@ -48,7 +48,8 @@ def join_hyphens(md_text, pdf_file):
     def replace_func(match):
         return match.group(1)
     
-    return re.sub(pattern, replace_func, md_text)
+    result = re.sub(pattern, replace_func, md_text)
+    return result
 
 @click.command()
 @click.argument('input_file', type=click.Path(exists=True))
