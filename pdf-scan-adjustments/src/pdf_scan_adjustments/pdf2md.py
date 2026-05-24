@@ -17,10 +17,10 @@ def is_pdf_scanned(input_file):
                 return False
     return True
 
-def restore_hyphens(md_text, pdf_file):
+def join_hyphens(md_text, pdf_file):
     """
     Identify lines in markdown that correspond to hyphenated lines in the PDF
-    and restore the trailing hyphens if they were stripped.
+    and join them into a single word.
     """
     # This is a heuristic approach. We look for lines in the PDF that end with a hyphen
     # and try to find the corresponding location in the markdown.
@@ -41,12 +41,12 @@ def restore_hyphens(md_text, pdf_file):
         return md_text
     
     # Escape words for regex and join them
-    pattern = r'(\b(?:' + '|'.join(re.escape(w) for m in hyphenated_words for w in [m]) + r'))\n(?!\n)'
+    pattern = r'(\b(?:' + '|'.join(re.escape(w) for w in hyphenated_words) + r'))\n(?!\n)'
     
     # We look for the word at the end of a line (followed by a single newline, not a paragraph break)
-    # and restore the hyphen.
+    # and join it with the next line by removing the newline.
     def replace_func(match):
-        return match.group(1) + "-\n"
+        return match.group(1)
     
     return re.sub(pattern, replace_func, md_text)
 
@@ -69,9 +69,9 @@ def process(input_file):
             click.echo("OCR complete. Converting to Markdown...")
             md_text = pymupdf4llm.to_markdown(temp_pdf_path, show_progress=True)
             
-            # Post-process to restore missing hyphens
-            click.echo("Restoring hyphens...")
-            md_text = restore_hyphens(md_text, temp_pdf_path)
+            # Post-process to join hyphenated words
+            click.echo("Joining hyphenated words...")
+            md_text = join_hyphens(md_text, temp_pdf_path)
             
         except Exception as e:
             click.echo(f"Error during OCR: {e}", err=True)
@@ -82,8 +82,8 @@ def process(input_file):
     else:
         click.echo(f"Text PDF detected. Converting {input_file} to Markdown...")
         md_text = pymupdf4llm.to_markdown(input_file, show_progress=True)
-        # Also attempt hyphen restoration for text PDFs as pymupdf4llm might strip them too
-        md_text = restore_hyphens(md_text, input_file)
+        # Also attempt hyphen joining for text PDFs
+        md_text = join_hyphens(md_text, input_file)
 
     output_file = input_path.with_suffix(".md")
     output_file.write_bytes(md_text.encode())
