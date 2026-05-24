@@ -41,7 +41,7 @@ def join_hyphens(md_text, pdf_file):
         return md_text
     
     # Escape words for regex and join them
-    pattern = r'(\b(?:' + '|'.join(re.escape(w) for w in hyphenated_words) + r'))\n(?!\n)'
+    pattern = r'(\b(?:' + '|'.join(re.escape(w) for w in hyphenated_words) + r'))-?\n(?!\n)'
     
     # We look for the word at the end of a line (followed by a single newline, not a paragraph break)
     # and join it with the next line by removing the newline.

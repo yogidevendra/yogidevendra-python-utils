@@ -65,6 +65,22 @@ def test_join_hyphens_paragraph_break(mocker):
     result = join_hyphens(md_text, "dummy.pdf")
     assert result == md_text # Should remain unchanged
 
+def test_join_hyphens_with_preserved_hyphen(mocker):
+    # Test that words are joined even if the hyphen is preserved in the markdown
+    mock_doc = mocker.MagicMock()
+    mock_page = mocker.MagicMock()
+    mock_page.get_text.return_value = "This is a hyphen-\nated word."
+    mock_doc.__iter__.return_value = [mock_page]
+    mock_doc.__enter__.return_value = mock_doc
+    
+    mocker.patch('pymupdf.open', return_value=mock_doc)
+    
+    md_text = "This is a hyphen-\nated word."
+    expected_output = "This is a hyphenated word."
+    
+    result = join_hyphens(md_text, "dummy.pdf")
+    assert result == expected_output
+
 def test_pdf2md_cli_text(mocker, tmp_path):
     # Mock is_pdf_scanned to return False (text PDF)
     mocker.patch('pdf_scan_adjustments.pdf2md.is_pdf_scanned', return_value=False)
